@@ -3,7 +3,6 @@ using UnityEngine;
 public class SpawnManager : MonoBehaviour
 {
     public Transform spawnPoint;
-    public GameObject obstaclePrefab;
 
     void Start()
     {
@@ -12,18 +11,27 @@ public class SpawnManager : MonoBehaviour
 
     void Spawn()
     {
-        // 1.18 stop moving left when the game is over
         GameObject player = GameObject.Find("Player");
-        bool isGameOver = player.GetComponent<PlayerController>().gameOver;
-        if (isGameOver)
+        if (player != null)
         {
-            return;
+            bool isGameOver = player.GetComponent<PlayerController>().gameOver;
+            if (isGameOver) return;
         }
 
-        Instantiate(
-            obstaclePrefab,
-            spawnPoint.position,
-            obstaclePrefab.transform.rotation
-        );
+        int randomType = Random.Range(0, 3);
+        
+        GameObject obstacle = ObstacleObjectPool.instance.Acquire(randomType);
+
+        if (obstacle != null)
+        {
+            obstacle.transform.position = spawnPoint.position;
+            obstacle.transform.rotation = spawnPoint.rotation;
+
+            MoveLeft moveLeftScript = obstacle.GetComponent<MoveLeft>();
+            if (moveLeftScript != null)
+            {
+                moveLeftScript.obstacleType = randomType;
+            }
+        }
     }
 }
